@@ -2,8 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { motion, useScroll, useTransform, useMotionTemplate, MotionValue } from "framer-motion";
+import Image from "next/image";
+import { Menu, X, ChevronRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionTemplate,
+  type MotionValue,
+} from "framer-motion";
 import { cn } from "@/utils/cn";
 import { Container } from "./Container";
 import { Button } from "@/components/ui/Button";
@@ -18,9 +26,22 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Services", href: "/services" },
   { label: "Products", href: "/products" },
   { label: "Case Studies", href: "/case-studies" },
-  { label: "Insights", href: "/insights" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
+
+// Map hrefs to human-readable page labels
+const PAGE_LABELS: Record<string, string> = {
+  "/services": "Services",
+  "/products": "Products",
+  "/case-studies": "Case Studies",
+  "/about": "About",
+  "/contact": "Contact",
+  "/insights": "Insights",
+  "/careers": "Careers",
+  "/privacy": "Privacy Policy",
+  "/terms": "Terms of Service",
+};
 
 // ---------------------------------------------------------------------------
 // Navbar
@@ -30,14 +51,15 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
   const { scrollY } = useScroll();
-
-  const { triggerStart, triggerEnd } = NAVIGATION_SPEC.scroll;
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   // Detect prefers-reduced-motion
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    const handler = (e: MediaQueryListEvent) =>
+      setPrefersReducedMotion(e.matches);
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
@@ -45,15 +67,28 @@ export function Navbar() {
   // Lock body scroll when mobile menu is open
   React.useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [mobileOpen]);
 
-  // Interpolated motion values (64–80px range)
-  const bgAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.82]);
-  const blurPx  = useTransform(scrollY, [triggerStart, triggerEnd], [0, 16]);
-  const borderAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.06]);
-  const logoScale   = useTransform(scrollY, [triggerStart, triggerEnd], [1, 0.94]);
-  const shadowAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.18]);
+  const { triggerStart, triggerEnd } = NAVIGATION_SPEC.scroll;
+
+  const bgAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.88]);
+  const blurPx = useTransform(scrollY, [triggerStart, triggerEnd], [0, 18]);
+  const borderAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.08]);
+  const logoScale = useTransform(scrollY, [triggerStart, triggerEnd], [1, 0.94]);
+  const shadowAlpha = useTransform(scrollY, [triggerStart, triggerEnd], [0, 0.22]);
+
+  // Current page label (non-home pages)
+  const currentPageLabel = !isHome
+    ? PAGE_LABELS[pathname] ??
+      pathname
+        .split("/")
+        .filter(Boolean)
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+        .join(" / ")
+    : null;
 
   return (
     <>
@@ -66,6 +101,7 @@ export function Navbar() {
           logoScale={logoScale}
           shadowAlpha={shadowAlpha}
           mobileOpen={mobileOpen}
+          currentPageLabel={currentPageLabel}
           onMobileToggle={() => setMobileOpen((o) => !o)}
         />
       </header>
@@ -94,6 +130,7 @@ interface NavbarInnerProps {
   logoScale: MotionValue<number>;
   shadowAlpha: MotionValue<number>;
   mobileOpen: boolean;
+  currentPageLabel: string | null;
   onMobileToggle: () => void;
 }
 
@@ -105,58 +142,67 @@ function NavbarInner({
   logoScale,
   shadowAlpha,
   mobileOpen,
+  currentPageLabel,
   onMobileToggle,
 }: NavbarInnerProps) {
-  // Build CSS values from motion values using template strings
   const background = useMotionTemplate`rgba(5, 5, 5, ${bgAlpha})`;
   const backdropFilter = useMotionTemplate`blur(${blurPx}px)`;
   const borderBottomColor = useMotionTemplate`rgba(255, 255, 255, ${borderAlpha})`;
-  const boxShadow = useMotionTemplate`0 8px 24px rgba(0, 0, 0, ${shadowAlpha})`;
+  const boxShadow = useMotionTemplate`0 8px 32px rgba(0, 0, 0, ${shadowAlpha})`;
 
-  const motionStyle = prefersReducedMotion ? {} : { background, backdropFilter, borderBottomColor, boxShadow };
-  const reducedStyle = prefersReducedMotion
-    ? { transition: "none" } // Jumps abruptly — handled by scroll event below
-    : {};
+  const motionStyle = prefersReducedMotion
+    ? {}
+    : { background, backdropFilter, borderBottomColor, boxShadow };
 
   return (
     <motion.div
       className="border-b border-transparent"
       style={motionStyle}
       transition={
-        prefersReducedMotion
-          ? { duration: 0 }
-          : { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
+        prefersReducedMotion ? { duration: 0 } : { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
       }
     >
       <Container>
         <div className="relative h-20 flex items-center justify-between gap-8">
-          {/* Logo */}
+          {/* Logo + optional page breadcrumb */}
           <motion.div
             style={prefersReducedMotion ? {} : { scale: logoScale }}
-            className="origin-left"
+            className="origin-left flex items-center gap-3"
           >
             <Link
               href="/"
               aria-label="Alpha Company — Home"
-              className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded"
+              className="flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] rounded"
             >
-              <AlphaLogo />
-              <span className="font-sans font-semibold text-lg text-text-primary tracking-tight">
-                Alpha<span className="text-accent-blue">.</span>
-              </span>
+              {/* White version of logo for dark background */}
+              <Image
+                src="/logo-white.png"
+                alt="Alpha Company"
+                width={120}
+                height={40}
+                className="h-9 w-auto object-contain"
+                priority
+              />
             </Link>
+
+            {/* Page indicator on non-home pages */}
+            {currentPageLabel && (
+              <motion.div
+                className="hidden sm:flex items-center gap-1.5 text-sm text-[#8d8d8d] font-sans"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+              >
+                <ChevronRight size={14} className="text-[#444]" />
+                <span className="text-[#c7c7c7] font-medium">{currentPageLabel}</span>
+              </motion.div>
+            )}
           </motion.div>
 
-          {/* Desktop navigation */}
+          {/* Desktop nav */}
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
             {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-text-secondary hover:text-accent-blue-hover transition-colors duration-200 font-sans focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded"
-              >
-                {item.label}
-              </Link>
+              <NavLink key={item.href} item={item} />
             ))}
           </nav>
 
@@ -176,16 +222,46 @@ function NavbarInner({
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden p-2 text-text-secondary hover:text-text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded"
+            className="lg:hidden p-2 text-[#8d8d8d] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] rounded"
           >
-            {mobileOpen
-              ? <X size={22} aria-hidden="true" />
-              : <Menu size={22} aria-hidden="true" />
-            }
+            {mobileOpen ? (
+              <X size={22} aria-hidden="true" />
+            ) : (
+              <Menu size={22} aria-hidden="true" />
+            )}
           </button>
         </div>
       </Container>
     </motion.div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Desktop nav link with active indicator
+// ---------------------------------------------------------------------------
+
+function NavLink({ item }: { item: NavItem }) {
+  const pathname = usePathname();
+  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        "relative text-sm font-medium font-sans transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] rounded py-1",
+        isActive ? "text-white" : "text-[#8d8d8d] hover:text-[#60A5FA]",
+      )}
+    >
+      {item.label}
+      {/* Active underline dot */}
+      {isActive && (
+        <motion.span
+          layoutId="nav-active"
+          className="absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#3B82F6]"
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+        />
+      )}
+    </Link>
   );
 }
 
@@ -208,13 +284,18 @@ function MobileMenu({
       role="dialog"
       aria-modal="true"
       aria-label="Navigation menu"
-      className="fixed inset-0 z-30 flex flex-col bg-background-primary lg:hidden"
+      className="fixed inset-0 z-30 flex flex-col bg-[#050505] lg:hidden"
       initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
     >
+      {/* Logo area spacer */}
       <div className="h-20" aria-hidden="true" />
+
+      {/* Blue line accent */}
+      <div className="h-px bg-gradient-to-r from-transparent via-[#3B82F6]/30 to-transparent mx-6" />
+
       <nav
         className="flex-1 flex flex-col justify-center px-6 gap-2"
         aria-label="Mobile navigation"
@@ -222,33 +303,37 @@ function MobileMenu({
         {items.map((item, i) => (
           <motion.div
             key={item.href}
-            initial={prefersReducedMotion ? {} : { opacity: 0, x: -16 }}
+            initial={prefersReducedMotion ? {} : { opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={
               prefersReducedMotion
                 ? { duration: 0 }
-                : { delay: i * 0.06, duration: 0.3, ease: [0.16, 1, 0.3, 1] }
+                : { delay: i * 0.07, duration: 0.35, ease: [0.16, 1, 0.3, 1] }
             }
           >
             <Link
               href={item.href}
               onClick={onClose}
-              className="block py-3 text-2xl font-semibold text-text-primary hover:text-accent-blue transition-colors font-sans focus:outline-none focus-visible:underline"
+              className="flex items-center justify-between py-3 text-2xl font-semibold text-white hover:text-[#3B82F6] transition-colors font-sans focus:outline-none group border-b border-[#1a1a1a]"
             >
               {item.label}
+              <ChevronRight
+                size={20}
+                className="text-[#333] group-hover:text-[#3B82F6] transition-colors"
+              />
             </Link>
           </motion.div>
         ))}
 
         <motion.div
-          initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
+          initial={prefersReducedMotion ? {} : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={
             prefersReducedMotion
               ? { duration: 0 }
-              : { delay: items.length * 0.06, duration: 0.3 }
+              : { delay: items.length * 0.07, duration: 0.3 }
           }
-          className="mt-6"
+          className="mt-8"
         >
           <Link href="/contact" onClick={onClose}>
             <Button variant="primary" size="lg" showArrow className="w-full justify-center">
@@ -258,32 +343,5 @@ function MobileMenu({
         </motion.div>
       </nav>
     </motion.div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Alpha logo mark (inline SVG)
-// ---------------------------------------------------------------------------
-
-function AlphaLogo() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <rect width="28" height="28" rx="6" fill="#3B82F6" fillOpacity="0.15" />
-      <path
-        d="M14 6L21 21H7L14 6Z"
-        stroke="#3B82F6"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        fill="none"
-      />
-      <line x1="9.5" y1="16" x2="18.5" y2="16" stroke="#3B82F6" strokeWidth="1.5" />
-    </svg>
   );
 }
