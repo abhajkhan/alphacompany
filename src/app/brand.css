@@ -11,3 +11,32 @@
 @media(prefers-reduced-motion:reduce){.alpha-site *{animation:none!important;transition:none!important}.alpha-intro{display:none}}
 
 .alpha-art-light{background:url('/brand/sculpture.svg') center bottom/contain no-repeat}.alpha-art-light>*{display:none}.alpha-inner-hero{position:relative;min-height:340px;isolation:isolate;overflow:hidden}.alpha-inner-hero>.alpha-art{left:50%;z-index:-1;opacity:.9}.alpha-inner-hero h1{max-width:65%}.alpha-careers{display:inline-block;margin-top:12px;font-size:14px}.alpha-careers:hover{color:#8cb7ff}@media(max-width:760px){.alpha-inner-hero{min-height:420px}.alpha-inner-hero h1{max-width:100%}.alpha-inner-hero>.alpha-art{left:25%;top:45%;opacity:.65}}
+/* Motion system — progressive enhancement, no runtime dependency */
+.alpha-site{--alpha-ease:cubic-bezier(.22,1,.36,1)}
+.alpha-menu{opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .24s,transform .32s var(--alpha-ease),visibility .32s}
+.alpha-menu.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+@media(min-width:761px){.alpha-menu{display:none}}
+.alpha-menu a{transition:color .2s,transform .25s var(--alpha-ease)}
+.alpha-menu a:focus-visible{color:#8cb7ff}
+.alpha-desktop-nav a,.alpha-footer nav a{position:relative;transition:color .2s}
+.alpha-desktop-nav a::after,.alpha-footer nav a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--alpha-ease)}
+.alpha-desktop-nav a[aria-current="page"]::after,.alpha-desktop-nav a:focus-visible::after,.alpha-footer nav a:focus-visible::after{transform:scaleX(1)}
+.alpha-pill,.alpha-round-link,.alpha-text-link,.alpha-logo,.alpha-service-list span{transition:transform .25s var(--alpha-ease),background-color .25s,color .2s}
+.alpha-text-link{display:inline-block}
+.alpha-pill:active,.alpha-round-link:active,.alpha-text-link:active{transform:scale(.96)}
+@media(hover:hover){.alpha-desktop-nav a:hover::after,.alpha-footer nav a:hover::after{transform:scaleX(1)}.alpha-pill:hover{background:var(--alpha-blue)}.alpha-round-link:hover{transform:rotate(10deg) scale(1.07)}.alpha-text-link:hover{transform:translateX(3px)}.alpha-service-list a:hover span,.alpha-service-list a:focus-visible span{transform:translate(3px,-3px)}.alpha-menu a:hover{transform:translateX(5px)}}
+@keyframes alpha-page-in{from{opacity:.65;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes alpha-element-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes alpha-art-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+.alpha-route-enter{animation:alpha-page-in .38s var(--alpha-ease) both}
+.alpha-hero-copy>* ,.alpha-inner-hero>.alpha-label,.alpha-inner-hero>h1{animation:alpha-element-in .65s var(--alpha-ease) both}
+.alpha-hero-copy>:nth-child(2),.alpha-inner-hero>h1{animation-delay:.08s}
+.alpha-hero-copy>:nth-child(3){animation-delay:.16s}
+.alpha-hero-copy>:nth-child(4){animation-delay:.24s}
+.alpha-hero>.alpha-art,.alpha-inner-hero>.alpha-art{animation:alpha-art-in .85s var(--alpha-ease) both}
+@supports(animation-timeline:view()){
+.alpha-services>div,.alpha-approach>div,.alpha-cta>div:first-child,.alpha-inner>section{animation:alpha-element-in linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+}
+}
+@media(prefers-reduced-motion:reduce){.alpha-route-enter,.alpha-site *{animation:none!important;transition:none!important}}
