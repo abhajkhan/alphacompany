@@ -45,20 +45,23 @@ export function Launch() {
   const [active,setActive] = useState(false);
   useEffect(()=>{
     if (played || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frame = requestAnimationFrame(()=>{ if (window.scrollY < 20) setActive(true); });
+    const frame = requestAnimationFrame(()=>{ setActive(true); });
     return ()=>cancelAnimationFrame(frame);
   },[]);
   useEffect(()=>{
     const layer=overlay.current;
     if (!active || !layer) return;
     const finish=()=>{played=true; setActive(false);};
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const viewport=window.visualViewport;
     const skip=(e:KeyboardEvent)=>{if(e.key==="Escape") finish();};
     const move=()=>{
       const dest=target.current?.getBoundingClientRect();
       const phone=layer.querySelector("svg");
       if (!dest || !phone || !phone.clientWidth) return;
-      layer.style.setProperty("--dx",dest.left+dest.width/2-innerWidth/2+"px");
-      layer.style.setProperty("--dy",dest.top+dest.height/2-innerHeight/2+"px");
+      const bounds=layer.getBoundingClientRect();
+      layer.style.setProperty("--dx",dest.left+dest.width/2-bounds.left-bounds.width/2+"px");
+      layer.style.setProperty("--dy",dest.top+dest.height/2-bounds.top-bounds.height/2+"px");
       layer.style.setProperty("--scale",String(dest.width/phone.clientWidth));
     };
     move();
@@ -67,14 +70,18 @@ export function Launch() {
     const end=(event:AnimationEvent)=>{if(event.animationName==="dockPhone")finish();};
     layer.addEventListener("animationend",end);
     window.addEventListener("keydown",skip);
-    window.addEventListener("scroll",finish);
-    window.addEventListener("resize",finish);
+    window.addEventListener("scroll",move);
+    window.addEventListener("resize",move);
+    viewport?.addEventListener("resize",move);
+    motion.addEventListener?.("change",finish);
     return ()=>{
       clearTimeout(timer); clearTimeout(measure);
       layer.removeEventListener("animationend",end);
       window.removeEventListener("keydown",skip);
-      window.removeEventListener("scroll",finish);
-      window.removeEventListener("resize",finish);
+      window.removeEventListener("scroll",move);
+      window.removeEventListener("resize",move);
+      viewport?.removeEventListener("resize",move);
+      motion.removeEventListener?.("change",finish);
     };
   },[active]);
   return <div className="studio-scene">
@@ -84,6 +91,7 @@ export function Launch() {
     </div>
     <div ref={target} className="device" style={{visibility:active?"hidden":"visible"}}><Phone/></div>
     <i className="marble" aria-hidden="true"/>
+    <button type="button" className="intro-replay" onClick={()=>setActive(true)}>↻ Replay intro</button>
     {active && createPortal(<div className="premiere" ref={overlay}>
       <Phone/>
       <button onClick={()=>{played=true;setActive(false);}}>Skip intro ↗</button>
