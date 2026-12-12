@@ -19,7 +19,8 @@ export default function Home() {
     <section className="conversation">
       <div><h2>Have something<br/>in mind?</h2>
       <p>A rough idea is enough. Tell us what you want to make easier.</p>
-      <Link className="launch-link" href="/contact">Discuss your project <span>↗</span></Link></div>
+      <Link className="launch-link" href="/contact">Discuss your project <span>↗</span></Link>
+      <a className="direct-mail" href="mailto:hello@alphacompany.tech">hello@alphacompany.tech ↗</a></div>
       <div className="chat-art" aria-hidden="true"><i>•••</i><i>✓</i></div>
     </section>
   </main>;
