@@ -40,3 +40,15 @@
 }
 }
 @media(prefers-reduced-motion:reduce){.alpha-route-enter,.alpha-site *{animation:none!important;transition:none!important}}
+
+/* Original company identity and signature dot reveal */
+.alpha-logo{display:inline-flex;align-items:center;flex-shrink:0}
+.alpha-logo-image{display:block;width:132px;height:auto;object-fit:contain}
+.alpha-footer .alpha-logo-image{width:180px}
+.alpha-intro{animation:alpha-intro-out .45s 1.75s both}
+.alpha-intro-lockup{position:relative;width:min(66vw,340px);aspect-ratio:1240/400}
+.alpha-intro-logo{display:block;width:100%;height:auto;animation:alpha-lockup-in .5s .95s both}
+.alpha-intro .alpha-intro-dot{position:absolute;z-index:1;left:50%;top:50%;width:7.4%;height:auto;aspect-ratio:1;background:#0875f5;animation:alpha-dot-lock 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes alpha-dot-lock{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1;transform:translate(-50%,-50%) scale(2)}75%{opacity:1;left:87%;top:57%;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;left:87%;top:57%;transform:translate(-50%,-50%) scale(1)}}
+@keyframes alpha-lockup-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.alpha-logo-image{width:112px}}
