@@ -1,0 +1,2 @@
+export const metadata={title:"Contact"};
+export default function Contact(){return <main className="alpha-main alpha-inner"><p className="alpha-label">Contact —</p><h1>Let’s build something <strong>together.</strong></h1><p className="alpha-lead">Have an idea? We would love to hear about it.</p><section><h2>Project enquiries</h2><p>Our enquiry channel is being prepared for launch.</p></section></main>}

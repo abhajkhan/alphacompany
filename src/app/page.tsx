@@ -1,65 +1,16 @@
-"use client";
-
-import * as React from "react";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { IntroAnimation } from "@/components/home/IntroAnimation";
-import { HeroSlide } from "@/components/home/HeroSlide";
-import { HowWeWorkSlide } from "@/components/home/HowWeWorkSlide";
-import { CTASlide } from "@/components/home/CTASlide";
-
-// ---------------------------------------------------------------------------
-// Homepage — 3-slide structure
-// ---------------------------------------------------------------------------
+import Link from "next/link";
+import { StudioArt, Intro } from "@/components/brand/Studio";
 
 export default function Home() {
-  const [showIntro, setShowIntro] = React.useState(false);
-  const [introDone, setIntroDone] = React.useState(false);
-
-  // Check sessionStorage on mount — only show intro once per session
-  React.useEffect(() => {
-    const seen = sessionStorage.getItem("alpha_intro_seen");
-    if (!seen) {
-      setShowIntro(true);
-    } else {
-      setIntroDone(true);
-    }
-  }, []);
-
-  const handleIntroComplete = React.useCallback(() => {
-    sessionStorage.setItem("alpha_intro_seen", "1");
-    setShowIntro(false);
-    setIntroDone(true);
-  }, []);
-
-  return (
-    <div className="min-h-screen bg-[#050505] flex flex-col">
-      {/* Global Navbar */}
-      <Navbar />
-
-      {/* Intro animation overlay — plays once per session */}
-      {showIntro && <IntroAnimation onComplete={handleIntroComplete} />}
-
-      {/* Main content (always rendered, visible after intro completes) */}
-      <main
-        className="flex-1"
-        style={{
-          // Prevent flash: hide content until intro done (but keep it in DOM)
-          visibility: introDone ? "visible" : "hidden",
-        }}
-      >
-        {/* Slide 1: Hero */}
-        <HeroSlide />
-
-        {/* Slide 2: How We Work */}
-        <HowWeWorkSlide />
-
-        {/* Slide 3: CTA / Contact */}
-        <CTASlide />
-      </main>
-
-      {/* Global Footer */}
-      <Footer />
-    </div>
-  );
+  return <main id="main" className="alpha-main">
+    <Intro />
+    <section className="alpha-hero">
+      <div className="alpha-hero-copy"><p className="alpha-label">Software studio —</p><h1>Good ideas<br />deserve to<br />be <strong>built.</strong></h1><p className="alpha-lead">We design and build digital products — from mobile apps to custom software.</p><Link className="alpha-text-link" href="/contact">▪ Start a project ↗</Link></div>
+      <StudioArt />
+      <span className="alpha-corner tl" /><span className="alpha-corner tr" /><span className="alpha-corner bl" /><span className="alpha-corner br" />
+    </section>
+    <section className="alpha-services"><div><p className="alpha-label">01 / What we do</p><div className="alpha-service-list">{["Mobile Apps","Web Experiences","Custom Software"].map((name,i)=><Link key={name} href={"/services#"+["mobile","web","software"][i]}>{name}<span>↗</span></Link>)}</div></div><div className="alpha-service-art"><StudioArt variant="blue" /></div></section>
+    <section className="alpha-approach"><div><p className="alpha-label">02 / Our approach</p><h2>A simple,<br />collaborative<br />path.</h2></div><div className="alpha-steps">{[["01","Understand","Your goals and requirements."],["02","Shape","Explore, prototype and refine."],["03","Build & ship","Deliver, iterate and grow together."]].map(([n,title,desc])=><div key={n}><span className="alpha-step-mark">{n} /</span><h3>{title}</h3><p>{desc}</p></div>)}</div></section>
+    <section className="alpha-cta"><div><p className="alpha-label">03 / Let’s build</p><h2>You imagine.<br />We build.<br />Together.</h2></div><StudioArt variant="blue"/><Link href="/contact" aria-label="Start a conversation" className="alpha-round-link">↗</Link></section>
+  </main>;
 }

@@ -1,0 +1,3 @@
+import Link from "next/link";
+export const metadata={title:"Services"};
+export default function Services(){return <main className="alpha-main alpha-inner"><p className="alpha-label">Services —</p><h1>What we build for <strong>you.</strong></h1><section id="mobile"><h2>Mobile apps</h2><p>Thoughtful mobile experiences designed around your users and their everyday needs.</p></section><section id="web"><h2>Web experiences</h2><p>Websites and web applications that are clear, responsive and useful.</p></section><section id="software"><h2>Custom software</h2><p>Desktop applications and tailored systems that fit the way you work.</p></section><Link className="alpha-pill" href="/contact">Start a conversation ↗</Link></main>}
