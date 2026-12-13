@@ -105,4 +105,5 @@ html:has(.brand-film[open]){overflow:hidden}
 
 .story .direct-mail{display:block;width:fit-content;margin-top:22px;text-decoration:underline;text-underline-offset:5px}
 
+.brand-film .film-audio{right:auto;left:max(5vw,env(safe-area-inset-left));background:#20232c;color:white}
 @media(max-width:380px){.brand-film button{padding-inline:12px;font-size:13px}}
