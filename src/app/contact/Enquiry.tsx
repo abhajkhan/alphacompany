@@ -14,8 +14,11 @@ export default function Enquiry() {
     window.location.href = "mailto:" + inbox + "?subject=Project%20enquiry&body=" + encodeURIComponent(body);
   }
 
-  return <section>
-    <h2>Tell us about your idea.</h2>
+  return <section className="guided-note">
+    <div className="note-heading">
+      <h2>Tell us about your idea.</h2>
+      <i aria-hidden="true" className={"companion "+(draft?"cheer":"headset")}/>
+    </div>
     <p>Write to <a className="alpha-text-link" href={"mailto:"+inbox}>{inbox} ↗</a> or prepare an email below.</p>
     <form className="project-note" onSubmit={prepare} onChange={()=>setDraft(false)}>
       <label>Your name<input autoComplete="name" name="name" required maxLength={80}/></label>

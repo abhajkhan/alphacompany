@@ -149,7 +149,10 @@ export function Launch() {
       {["Mon","Tue","Wed"].map(day=><i key={day}>{day}</i>)}
     </div>
     <div className="device"><Phone/></div>
-    <i className="marble" aria-hidden="true"/>
+    <a className="meet-guide" href="#process" aria-label="See how we work">
+      <i className="companion wave" aria-hidden="true"/>
+      <span>How we work ↓</span>
+    </a>
     <button type="button" className="intro-replay" onClick={()=>setMode("full")}>↻ Replay intro</button>
     {mode && <Film short={mode==="short"} close={dismiss}/> }
   </div>;
@@ -159,21 +162,34 @@ export function Process() {
   const [step,setStep]=useState(0);
   const list=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if(!list.current || !("IntersectionObserver" in window)) return;
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries) if(entry.isIntersecting) setStep(Number(entry.target.getAttribute("data-step")));
-    },{threshold:0.55});
-    for(const item of list.current.children) observer.observe(item);
-    return ()=>observer.disconnect();
+    const items=Array.from(list.current?.children ?? []);
+    let frame=0;
+    const measure=()=>{
+      frame=0;
+      const distances=items.map(item=>{
+        const rect=item.getBoundingClientRect();
+        return Math.abs(rect.top+rect.height/2-innerHeight*.54);
+      });
+      if(distances.length) setStep(distances.indexOf(Math.min(...distances)));
+    };
+    const update=()=>{if(!frame)frame=requestAnimationFrame(measure)};
+    update();
+    window.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("resize",update);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll",update);
+      window.removeEventListener("resize",update);
+    };
   },[]);
-  return <section className="making">
+  return <section className="making" id="process">
     <div className="stage">
       <h2>You bring the idea.<br/>We figure it out together.</h2>
-      <div className={"model phase"+step} aria-hidden="true"><Phone/><span>“Can people book a visit online?”</span></div>
+      <div className={"model phase"+step} aria-hidden="true"><Phone/><span>“Can people book a visit online?”</span><i key={step} className={"companion pose"+step}/></div>
     </div>
     <div ref={list} className="chapters">{steps.map(([title,body],i)=>
       <article key={title} data-step={i} className={step===i?"current":""}>
-        <div className={"model phase"+i} aria-hidden="true"><Phone/><span>“Can people book a visit online?”</span></div><small>0{i+1} / 03</small><h3>{title}</h3><p>{body}</p>
+        <div className={"model phase"+i} aria-hidden="true"><Phone/><span>“Can people book a visit online?”</span><i className={"companion pose"+i}/></div><small>0{i+1} / 03</small><h3>{title}</h3><p>{body}</p>
         {i===2 && <p>We choose reliable technology that fits your needs and can grow with you.</p>}
       </article>)}</div>
   </section>;

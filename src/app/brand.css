@@ -58,3 +58,15 @@
 .project-note input,.project-note textarea{background:white;border:1px solid #bcc4ce;border-radius:14px;font:inherit;font-weight:400;padding:14px;width:100%;min-width:0}
 .project-note button{background:#075bf5;color:white;border-radius:40px;padding:15px 24px;justify-self:start;cursor:pointer}
 .project-note p{font-size:14px}
+
+/* Shared transparent pose sheet. Each frame is one third by one half. */
+.companion{display:block;aspect-ratio:1;background:url('/creative-guide.webp') 0 0/300% 200% no-repeat;filter:drop-shadow(0 7px 5px #09184626);pointer-events:none}
+.companion.pose0{background-position:50% 0}
+.companion.pose1,.guided-note:has(.project-note :is(input,textarea):focus) .headset{background-position:100% 0}
+.companion.pose2{background-position:0 100%}
+.companion.headset{background-position:50% 100%}
+.companion.cheer{background-position:100% 100%}
+.note-heading{display:flex;align-items:center;max-width:620px;justify-content:space-between;gap:12px}
+.note-heading .companion{width:clamp(74px,10vw,120px);flex:none}
+@keyframes guide-arrives{0%{opacity:0;transform:translateY(12px)}65%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:none}}
+.companion.cheer{animation:guide-arrives .42s ease-out}

@@ -21,7 +21,7 @@
 .device{position:absolute;left:9%;top:12%;width:42%}
 .booking{width:100%;display:block;overflow:visible;filter:drop-shadow(0 18px 18px #142e6433)}
 .draft,.seed,.confirm{opacity:0}
-.marble{position:absolute;right:11%;bottom:12%;width:21%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,#c3ecff,#177eff 34%,#0548db 62%,#002199 80%,#569eff);box-shadow:0 22px 25px -10px #0536aa55;animation:bob 5s ease-in-out infinite alternate}
+
 @keyframes bob{to{transform:translateY(-15%)}}
 html:has(.brand-film[open]){overflow:hidden}
 .brand-film{
@@ -52,7 +52,7 @@ html:has(.brand-film[open]){overflow:hidden}
 .model{height:42vh;display:grid;place-items:center;position:relative;margin-top:4vh}
 .model .booking,.model span{grid-area:1/1;transition:opacity .45s,transform .45s}
 .model .booking{width:min(20vh,200px)}
-.model span,.chat-art i{background:#075bf5;border-radius:30px 30px 30px 4px;padding:24px;font-size:22px}
+.model span{background:#075bf5;border-radius:30px 30px 30px 4px;padding:24px;font-size:22px}
 .model:not(.phase0) span,.phase0 .booking{opacity:0;transform:translateY(18px)}
 .phase1 .screen{opacity:0}
 .phase1 .draft{opacity:1}
@@ -66,8 +66,8 @@ html:has(.brand-film[open]){overflow:hidden}
 .conversation h2{font-size:clamp(44px,5.7vw,90px)}
 .conversation .launch-link{background:white;color:#162444}
 .chat-art{display:grid;place-items:center;width:88%;justify-self:center}
-.chat-art i{position:absolute;top:20%;left:12%;font:700 clamp(40px,6vw,95px)/1 Arial;color:#075bf5;background:white;padding:8% 12%;animation:bob 4s ease-in-out infinite alternate}
-.chat-art i+i{top:46%;left:48%;border-radius:30px 30px 4px 30px;background:#182137;color:white;animation-delay:-2s}
+
+
 .chapters .model{display:none}
 .intro-replay{position:absolute;bottom:0;right:0;min-height:44px;padding:0 12px;background:var(--alpha-paper);color:#36445a;border-radius:24px;font:inherit;font-size:14px;cursor:pointer}
 .intro-replay:hover{color:#075bf5}
@@ -107,3 +107,26 @@ html:has(.brand-film[open]){overflow:hidden}
 
 .brand-film .film-audio{right:auto;left:max(5vw,env(safe-area-inset-left));background:#20232c;color:white}
 @media(max-width:380px){.brand-film button{padding-inline:12px;font-size:13px}}
+
+#process{scroll-margin-top:94px}
+.meet-guide{position:absolute;bottom:10%;right:4%;width:39%;display:grid;justify-items:center;border-radius:24px}
+.meet-guide .companion{width:100%;transition:transform .32s ease}
+.meet-guide span{display:block;margin-top:-5%;font:600 clamp(11px,1vw,14px)/1.3 var(--font-manrope),sans-serif;background:white;color:#183477;border-radius:40px;padding:8px 12px;box-shadow:0 4px 16px #10205012;white-space:nowrap}
+.meet-guide:is(:hover,:focus-visible) .companion{transform:translateY(-7px) rotate(-5deg)}
+.model .companion{position:absolute;width:min(34%,17vh);bottom:0;right:0;animation:guide-arrives .42s ease-out}
+.model.phase0 span{align-self:start;margin-top:5%;max-width:95%}
+.model:not(.phase0) .booking{margin-right:20%;width:min(47%,20vh)}
+.chat-art{border-radius:50%;background:radial-gradient(circle,#fcf9f3 0%,#daeaff 68%,transparent 69%);width:76%}
+.chat-art .companion{width:88%;transition:transform .35s ease}
+.chat-art:is(:hover,:focus-visible) .companion{transform:translateY(-6px) rotate(4deg)}
+@media(max-width:760px){
+.meet-guide{bottom:14%;width:40%;right:2%}
+.meet-guide span{padding:6px 9px}
+.chapters .model.phase0{display:flex;flex-direction:column;align-items:center}
+.chapters .phase0 .companion{position:static;align-self:flex-end}
+.chapters .model .companion{width:min(36%,132px)}
+.chapters .model.phase0 span{margin:0}
+.chapters .model:not(.phase0) span{display:none}
+.chapters .model:not(.phase0) .booking{margin-right:24%;width:min(48%,165px)}
+.intro-replay{bottom:-8px}
+}
