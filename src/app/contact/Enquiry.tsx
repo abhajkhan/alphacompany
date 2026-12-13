@@ -9,7 +9,7 @@ export default function Enquiry() {
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const body = "Hello Alpha,\n\n" + data.get("idea") + "\n\n" + data.get("name") + "\n" + data.get("email");
+    const body = "Hello Alpha Company,\n\n" + data.get("idea") + "\n\n" + data.get("name") + "\n" + data.get("email");
     setDraft(true);
     window.location.href = "mailto:" + inbox + "?subject=Project%20enquiry&body=" + encodeURIComponent(body);
   }

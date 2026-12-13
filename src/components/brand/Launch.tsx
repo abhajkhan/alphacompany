@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const steps = [
   ["We listen.", "Tell us what takes too much time or gets in the way. We’ll work out what your software needs to do."],
@@ -38,64 +38,81 @@ function Phone() {
 }
 
 let played = false;
+const seenKey = "alpha-company-film-v1";
+
+function Film({short,close}:{short:boolean;close:()=>void}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [logo,setLogo] = useState(short);
+  const [ending,setEnding] = useState(false);
+
+  useEffect(()=>{
+    const element = dialog.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!element || motion.matches || !element.showModal) {close();return;}
+    element.showModal();
+    const stop = ()=>close();
+    motion.addEventListener?.("change",stop);
+    return ()=>{
+      motion.removeEventListener?.("change",stop);
+      element.close();
+    };
+  },[close]);
+
+  useEffect(()=>{
+    if(ending){
+      const timer=setTimeout(close,480);
+      return ()=>clearTimeout(timer);
+    }
+    if(logo){
+      const timer=setTimeout(()=>setEnding(true),1080);
+      return ()=>clearTimeout(timer);
+    }
+    const clip=video.current;
+    if(!clip) return;
+    let live=true;
+    clip.muted=true;
+    clip.play().catch(()=>{if(live)setLogo(true)});
+    const start=setTimeout(()=>{if(clip.currentTime===0)setLogo(true)},1600);
+    const limit=setTimeout(()=>setEnding(true),7200);
+    return ()=>{live=false;clearTimeout(start);clearTimeout(limit)};
+  },[logo,ending,close]);
+
+  return <dialog ref={dialog} aria-label="Alpha Company introduction"
+    className={"brand-film"+(ending?" leaving":"")}
+    onCancel={e=>{e.preventDefault();close()}}>
+    {logo ? <Image src="/logo-black-txt.png" alt="Alpha Company" width={1240} height={400} unoptimized priority/> :
+      <video ref={video} src="/alpha-company-film.mp4" muted playsInline preload="auto"
+        onError={()=>setLogo(true)} onEnded={()=>setEnding(true)} aria-hidden="true"/>}
+    <button type="button" onClick={close}>Skip intro ↗</button>
+  </dialog>;
+}
 
 export function Launch() {
-  const target = useRef<HTMLDivElement>(null);
-  const overlay = useRef<HTMLDivElement>(null);
-  const [active,setActive] = useState(false);
+  const [mode,setMode]=useState<"full"|"short"|null>(null);
   useEffect(()=>{
-    if (played || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frame = requestAnimationFrame(()=>{ setActive(true); });
+    if(played || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame=requestAnimationFrame(()=>{
+      let seen=false;
+      try {seen=localStorage.getItem(seenKey)==="1"} catch {}
+      setMode(seen?"short":"full");
+    });
     return ()=>cancelAnimationFrame(frame);
   },[]);
-  useEffect(()=>{
-    const layer=overlay.current;
-    if (!active || !layer) return;
-    const finish=()=>{played=true; setActive(false);};
-    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const viewport=window.visualViewport;
-    const skip=(e:KeyboardEvent)=>{if(e.key==="Escape") finish();};
-    const move=()=>{
-      const dest=target.current?.getBoundingClientRect();
-      const phone=layer.querySelector("svg");
-      if (!dest || !phone || !phone.clientWidth) return;
-      const bounds=layer.getBoundingClientRect();
-      layer.style.setProperty("--dx",dest.left+dest.width/2-bounds.left-bounds.width/2+"px");
-      layer.style.setProperty("--dy",dest.top+dest.height/2-bounds.top-bounds.height/2+"px");
-      layer.style.setProperty("--scale",String(dest.width/phone.clientWidth));
-    };
-    move();
-    const measure=setTimeout(move,2200);
-    const timer=setTimeout(finish,3700);
-    const end=(event:AnimationEvent)=>{if(event.animationName==="dockPhone")finish();};
-    layer.addEventListener("animationend",end);
-    window.addEventListener("keydown",skip);
-    window.addEventListener("scroll",move);
-    window.addEventListener("resize",move);
-    viewport?.addEventListener("resize",move);
-    motion.addEventListener?.("change",finish);
-    return ()=>{
-      clearTimeout(timer); clearTimeout(measure);
-      layer.removeEventListener("animationend",end);
-      window.removeEventListener("keydown",skip);
-      window.removeEventListener("scroll",move);
-      window.removeEventListener("resize",move);
-      viewport?.removeEventListener("resize",move);
-      motion.removeEventListener?.("change",finish);
-    };
-  },[active]);
+  const dismiss=useCallback(()=>{
+    played=true;
+    try {localStorage.setItem(seenKey,"1")} catch {}
+    setMode(null);
+  },[]);
   return <div className="studio-scene">
     <div aria-hidden="true" className="desk">
       <div>● ● ●</div><b>Appointments</b>
       {["Mon","Tue","Wed"].map(day=><i key={day}>{day}</i>)}
     </div>
-    <div ref={target} className="device" style={{visibility:active?"hidden":"visible"}}><Phone/></div>
+    <div className="device"><Phone/></div>
     <i className="marble" aria-hidden="true"/>
-    <button type="button" className="intro-replay" onClick={()=>setActive(true)}>↻ Replay intro</button>
-    {active && createPortal(<div className="premiere" ref={overlay}>
-      <Phone/>
-      <button onClick={()=>{played=true;setActive(false);}}>Skip intro ↗</button>
-    </div>,document.body)}
+    <button type="button" className="intro-replay" onClick={()=>setMode("full")}>↻ Replay intro</button>
+    {mode && <Film short={mode==="short"} close={dismiss}/> }
   </div>;
 }
 
