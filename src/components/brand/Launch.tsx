@@ -118,7 +118,7 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     className={"brand-film"+(ending?" leaving":"")}
     onCancel={e=>{e.preventDefault();skip()}}>
     {logo ? <Image src="/logo-black-txt.png" alt="Alpha Company" width={1240} height={400} unoptimized priority/> :
-      <video ref={video} src="/alpha-company-film.mp4?v=score1" playsInline preload="auto"
+      <video ref={video} src="/alpha-company-film.mp4?v=foley2" playsInline preload="auto"
         onError={()=>setLogo(true)} onEnded={()=>setEnding(true)} aria-hidden="true"/>}
     {!logo && <button type="button" className="film-audio" onClick={toggleSound}>
       {silent ? "Play with sound" : "Mute"}
