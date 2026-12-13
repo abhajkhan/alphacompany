@@ -61,11 +61,14 @@ export default function Guide(){
         if(r.bottom<innerHeight-8 && r.top>70)
           return {...point(foot,.872,.59,r.width*.073),id:"footer",pose:"",distance:0};
       }
-      if(performance.now()<until && best.id.startsWith("slot") && best.pose==="wave"){
-        const device=document.querySelector(".device");
-        const desk=document.querySelector(".desk");
-        const part=until-performance.now()>700?device:desk;
-        if(part)return {...point(part,.74,.2,23),id:part===device?"phone":"desk",pose:"",distance:0};
+      const stage=document.querySelector(".build-stage");
+      if(stage){
+        const r=stage.getBoundingClientRect();
+        if(r.top+r.height*.75>80 && r.top<innerHeight){
+          const remaining=until-performance.now();
+          if(remaining>0)return {...point(stage,remaining>700 ? .22 : .65,.28,22),id:remaining>700?"phone":"desk",pose:"",distance:0};
+          return {...point(stage,.73,.64,18),id:"movie",pose:"",distance:0};
+        }
       }
       return best;
     }
@@ -100,6 +103,7 @@ export default function Guide(){
       const arriving=node.dataset.form==="orb" && !flight && !!pose;
       if(arriving)actor.animate([{transform:"scale(.16)"},{transform:"scale(1.05)",offset:.76},{transform:"scale(1)"}],{duration:290,easing:"ease-out"});
       node.dataset.form=flight||!pose?"orb":"character";
+      node.style.opacity=current==="movie" && !flight?"0":"1";
       if(flight){
         const angle=Math.atan2(dy,dx);
         node.style.setProperty("--angle",angle+"rad");
@@ -120,6 +124,7 @@ export default function Guide(){
     function begin(event:Event){
       const p=(event as CustomEvent<Point>).detail;
       if(motion.matches)return;
+      node.style.opacity="1";
       current="";locked=true;node.hidden=false;
       node.dataset.form="orb";place(p);
       launch=window.setTimeout(()=>{locked=false;until=performance.now()+1440;request()},240);
