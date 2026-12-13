@@ -70,3 +70,34 @@
 .note-heading .companion{width:clamp(74px,10vw,120px);flex:none}
 @keyframes guide-arrives{0%{opacity:0;transform:translateY(12px)}65%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:none}}
 .companion.cheer{animation:guide-arrives .42s ease-out}
+
+/* Keep layout anchors as the no-script and reduced-motion version. */
+.guide-live main .companion{opacity:0!important;animation:none!important}
+.living-guide{position:fixed;top:0;left:0;aspect-ratio:1;pointer-events:none;z-index:18;will-change:transform}
+.living-guide[hidden]{display:none}
+.living-guide>div,.living-guide b,.living-guide i{position:absolute;inset:0;display:block}
+.living-guide>div{transform:rotate(var(--look,0deg));transition:transform .21s ease;transform-origin:50% 85%}
+.living-guide b{
+ border-radius:50%;background:radial-gradient(ellipse at 28% 15%,white,transparent 19%),radial-gradient(circle at 50% 88%,#58eaff,transparent 28%),radial-gradient(circle at 32% 26%,#429eff,#074df5 38%,#002395 68%,#1a89ff);
+ box-shadow:inset 0 0 2px #ffffff85,0 5px 8px #00195633;
+ transform:rotate(var(--angle,0rad)) scaleX(var(--stretch,1));transition:opacity .14s;
+}
+.living-guide[data-form=character] b,.living-guide[data-form=orb] i{opacity:0!important}
+.living-guide[data-form=orb] b:after{content:"";position:absolute;inset:30% 65% 30% -100%;background:linear-gradient(90deg,transparent,#3683ff77);border-radius:100%;opacity:calc((var(--stretch,1) - 1)*1.5)}
+.living-guide[data-form=character] i{animation:float-guide 4s ease-in-out infinite}
+.living-guide[data-form=character] .pose0{animation:ponder-guide 3s ease-in-out infinite}
+.living-guide[data-dock=footer]>div{transform:scale(1.08,.84)}
+.living-guide[data-dock=header]{z-index:21}
+.alpha-header .alpha-logo,.alpha-footer .alpha-logo{position:relative}
+.alpha-header .alpha-logo:after{content:"";position:absolute;left:87.2%;top:59%;width:7.2%;aspect-ratio:1;border-radius:50%;background:#0875f5;animation:logo-pulse 4s ease-in-out infinite}
+.living-guide[data-mood=bounce]>div{animation:guide-hop .66s ease-out}
+.living-guide[data-mood=listen]>div{animation:guide-listen .5s ease-in-out infinite}
+.living-guide[data-dock=draft] i{animation:guide-hop .66s ease-out}
+.lost-page .companion{width:130px}
+.living-guide[data-dock^=slot] .pose0{transform-origin:50% 90%}
+@keyframes logo-pulse{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 4px #0875f514}}
+@keyframes float-guide{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%) scale(1.01)}}
+@keyframes ponder-guide{0%,100%{transform:rotate(-4deg)}50%{transform:translate(3%,-4%) rotate(5deg)}}
+@keyframes guide-listen{50%{transform:scale(1.18)}}
+@keyframes guide-hop{0%,55%,100%{transform:none}12%{transform:scale(1.08,.89)}34%{transform:translateY(-16%) rotate(-5deg)}75%{transform:translateY(-8%) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.living-guide,.alpha-header .alpha-logo:after{display:none}}

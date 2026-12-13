@@ -105,7 +105,6 @@ html:has(.brand-film[open]){overflow:hidden}
 
 .story .direct-mail{display:block;width:fit-content;margin-top:22px;text-decoration:underline;text-underline-offset:5px}
 
-.brand-film .film-audio{right:auto;left:max(5vw,env(safe-area-inset-left));background:#20232c;color:white}
 @media(max-width:380px){.brand-film button{padding-inline:12px;font-size:13px}}
 
 #process{scroll-margin-top:94px}
@@ -117,7 +116,7 @@ html:has(.brand-film[open]){overflow:hidden}
 .model.phase0 span{align-self:start;margin-top:5%;max-width:95%}
 .model:not(.phase0) .booking{margin-right:20%;width:min(47%,20vh)}
 .chat-art{border-radius:50%;background:radial-gradient(circle,#fcf9f3 0%,#daeaff 68%,transparent 69%);width:76%}
-.chat-art .companion{width:88%;transition:transform .35s ease}
+.chat-art .companion{display:block;width:88%;transition:transform .35s ease}
 .chat-art:is(:hover,:focus-visible) .companion{transform:translateY(-6px) rotate(4deg)}
 @media(max-width:760px){
 .meet-guide{bottom:14%;width:40%;right:2%}

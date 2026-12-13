@@ -44,7 +44,6 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [logo,setLogo] = useState(short);
-  const [silent,setSilent] = useState(false);
   const [ending,setEnding] = useState(false);
 
   useEffect(()=>{
@@ -52,11 +51,18 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (!element || motion.matches || !element.showModal) {close();return;}
     element.showModal();
+    window.dispatchEvent(new Event("guide:pause"));
     const stop = ()=>close();
     motion.addEventListener?.("change",stop);
     return ()=>{
       motion.removeEventListener?.("change",stop);
+      const mark=element.querySelector("video,img")?.getBoundingClientRect();
       element.close();
+      if(mark) window.dispatchEvent(new CustomEvent("guide:start",{detail:{
+        x:mark.left+mark.width*(short ? 0.872:.638),
+        y:mark.top+mark.height*(short ? 0.59:.519),
+        size:mark.width*(short ? 0.072:.027)
+      }}));
     };
   },[close]);
 
@@ -72,13 +78,8 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     const clip=video.current;
     if(!clip) return;
     let live=true;
-    clip.muted=false;
-    clip.play().catch(()=>{
-      if(!live) return;
-      clip.muted=true;
-      setSilent(true);
-      clip.play().catch(()=>{if(live)setLogo(true)});
-    });
+    clip.muted=true;
+    clip.play().catch(()=>{if(live)setLogo(true)});
     const start=setTimeout(()=>{if(clip.currentTime===0)setLogo(true)},3000);
     const limit=setTimeout(()=>setEnding(true),15000);
     return ()=>{
@@ -89,26 +90,6 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     };
   },[logo,ending,close]);
 
-  function toggleSound(){
-    const clip=video.current;
-    if(!clip) return;
-    if(!clip.muted){
-      clip.muted=true;
-      setSilent(true);
-      return;
-    }
-    // Keep play() in the tap handler for browsers requiring user activation.
-    clip.currentTime=0;
-    clip.muted=false;
-    setSilent(false);
-    clip.play().catch(()=>{
-      if(video.current!==clip) return;
-      clip.muted=true;
-      setSilent(true);
-      clip.play().catch(()=>setLogo(true));
-    });
-  }
-
   function skip(){
     video.current?.pause();
     close();
@@ -118,11 +99,8 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     className={"brand-film"+(ending?" leaving":"")}
     onCancel={e=>{e.preventDefault();skip()}}>
     {logo ? <Image src="/logo-black-txt.png" alt="Alpha Company" width={1240} height={400} unoptimized priority/> :
-      <video ref={video} src="/alpha-company-film.mp4?v=soft4" playsInline preload="auto"
+      <video ref={video} src="/alpha-company-film.mp4?v=silent5" muted playsInline preload="auto"
         onError={()=>setLogo(true)} onEnded={()=>setEnding(true)} aria-hidden="true"/>}
-    {!logo && <button type="button" className="film-audio" onClick={toggleSound}>
-      {silent ? "Play with sound" : "Mute"}
-    </button>}
     <button type="button" onClick={skip}>Skip intro ↗</button>
   </dialog>;
 }
