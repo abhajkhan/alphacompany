@@ -44,6 +44,7 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [logo,setLogo] = useState(short);
+  const [silent,setSilent] = useState(false);
   const [ending,setEnding] = useState(false);
 
   useEffect(()=>{
@@ -71,20 +72,58 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
     const clip=video.current;
     if(!clip) return;
     let live=true;
-    clip.muted=true;
-    clip.play().catch(()=>{if(live)setLogo(true)});
-    const start=setTimeout(()=>{if(clip.currentTime===0)setLogo(true)},1600);
-    const limit=setTimeout(()=>setEnding(true),7200);
-    return ()=>{live=false;clearTimeout(start);clearTimeout(limit)};
+    clip.muted=false;
+    clip.play().catch(()=>{
+      if(!live) return;
+      clip.muted=true;
+      setSilent(true);
+      clip.play().catch(()=>{if(live)setLogo(true)});
+    });
+    const start=setTimeout(()=>{if(clip.currentTime===0)setLogo(true)},3000);
+    const limit=setTimeout(()=>setEnding(true),15000);
+    return ()=>{
+      live=false;
+      clip.pause();
+      clearTimeout(start);
+      clearTimeout(limit);
+    };
   },[logo,ending,close]);
+
+  function toggleSound(){
+    const clip=video.current;
+    if(!clip) return;
+    if(!clip.muted){
+      clip.muted=true;
+      setSilent(true);
+      return;
+    }
+    // Keep play() in the tap handler for browsers requiring user activation.
+    clip.currentTime=0;
+    clip.muted=false;
+    setSilent(false);
+    clip.play().catch(()=>{
+      if(video.current!==clip) return;
+      clip.muted=true;
+      setSilent(true);
+      clip.play().catch(()=>setLogo(true));
+    });
+  }
+
+  function skip(){
+    video.current?.pause();
+    close();
+  }
 
   return <dialog ref={dialog} aria-label="Alpha Company introduction"
     className={"brand-film"+(ending?" leaving":"")}
-    onCancel={e=>{e.preventDefault();close()}}>
+    onCancel={e=>{e.preventDefault();skip()}}>
     {logo ? <Image src="/logo-black-txt.png" alt="Alpha Company" width={1240} height={400} unoptimized priority/> :
-      <video ref={video} src="/alpha-company-film.mp4" muted playsInline preload="auto"
+      <video ref={video} src="/alpha-company-film.mp4?v=score1" playsInline preload="auto"
         onError={()=>setLogo(true)} onEnded={()=>setEnding(true)} aria-hidden="true"/>}
-    <button type="button" onClick={close}>Skip intro ↗</button>
+    {!logo && <button type="button" className="film-audio" onClick={toggleSound}>
+      {silent ? "Play with sound" : "Mute"}
+    </button>}
+    <button type="button" onClick={skip}>Skip intro ↗</button>
   </dialog>;
 }
 
