@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import SceneLoop from "./SceneLoop";
 import Image from "next/image";
 
 const steps = [
@@ -104,56 +105,6 @@ function Film({short,close}:{short:boolean;close:()=>void}) {
   </dialog>;
 }
 
-function BuildScene({covered}:{covered:boolean}){
-  const media=useRef<HTMLVideoElement>(null);
-  const [running,setRunning]=useState(false);
-  const [failed,setFailed]=useState(false);
-  const paused=useRef(false);
-
-  useEffect(()=>{
-    const movie=media.current;
-    if(!movie || covered || failed)return;
-    const motion=matchMedia("(prefers-reduced-motion: reduce)");
-    let visible=false;
-    function update(){
-      if(!movie)return;
-      if(!visible || document.hidden || motion.matches || paused.current)movie.pause();
-      else movie.play().catch(()=>{});
-    }
-    const observer=new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      update();
-    });
-    observer.observe(movie);
-    motion.addEventListener("change",update);
-    document.addEventListener("visibilitychange",update);
-    return ()=>{
-      observer.disconnect();
-      motion.removeEventListener("change",update);
-      document.removeEventListener("visibilitychange",update);
-      movie.pause();
-    };
-  },[covered,failed]);
-
-  function toggle(){
-    const movie=media.current;
-    if(!movie)return;
-    paused.current=!movie.paused;
-    if(paused.current)movie.pause();
-    else movie.play().catch(()=>setFailed(true));
-  }
-  return <>
-    <div className="build-stage" role="img" aria-label="Our mascot fits a play button into a mobile app as the map, artwork and audio controls come together.">
-      {!failed && <video ref={media} poster="/build-stage.webp" src="/build-your-own.mp4" muted loop playsInline preload="none" aria-hidden="true"
-        onPlay={()=>setRunning(true)} onPause={()=>setRunning(false)} onError={()=>setFailed(true)}/>}
-    </div>
-    {!failed && <button type="button" className="scene-toggle" onClick={toggle}
-      aria-label={running?"Pause illustration":"Play illustration"}>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d={running?"M3 2h3v12H3zM10 2h3v12h-3z":"M3 1l11 7-11 7z"}/></svg>
-    </button>}
-  </>;
-}
-
 export function Launch() {
   const [mode,setMode]=useState<"full"|"short"|null>(null);
   useEffect(()=>{
@@ -171,7 +122,7 @@ export function Launch() {
     setMode(null);
   },[]);
   return <div className="studio-scene">
-    <BuildScene covered={mode!==null}/>
+    <SceneLoop stage="build-stage" covered={mode!==null} src="/build-your-own.mp4" poster="/build-stage.webp" label="Our mascot fits a play button into a mobile app as the map, artwork and audio controls come together."/>
     <a className="meet-guide" href="#process">How we work ↓</a>
     <button type="button" className="intro-replay" onClick={()=>setMode("full")}>↻ Replay intro</button>
     {mode && <Film short={mode==="short"} close={dismiss}/> }

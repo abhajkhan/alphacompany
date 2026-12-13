@@ -1,0 +1,14 @@
+.alpha-inner.services-page{padding-top:clamp(22px,4vh,58px)}
+.services-page .services-hero{display:grid;grid-template-columns:44fr 56fr;gap:3%;align-items:center;min-height:0;padding-bottom:32px}
+.services-page .services-hero h1{max-width:none;margin:0;text-wrap:balance}
+.service-demo{position:relative;width:100%;max-width:660px;justify-self:center}
+.services-stage{aspect-ratio:27/20;background:center/contain no-repeat;border-radius:9%;overflow:hidden}
+.services-stage video{display:block;width:100%;height:100%}
+.service-demo .scene-toggle{position:absolute;right:0;bottom:0;display:grid;place-items:center;border:0;width:44px;height:44px;border-radius:50%;color:#173472;background:#e6ecf7;cursor:pointer}
+.service-demo .scene-toggle:hover{color:#075bf5}
+@media(max-width:760px){
+  .services-page .services-hero{grid-template-columns:1fr;gap:10px;padding-bottom:20px}
+  .service-demo{max-width:400px}
+  .services-page .services-hero h1{font-size:clamp(42px,11vw,62px)}
+  .services-page section{padding-block:22px}
+}

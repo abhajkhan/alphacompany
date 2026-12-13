@@ -61,6 +61,12 @@ export default function Guide(){
         if(r.bottom<innerHeight-8 && r.top>70)
           return {...point(foot,.872,.59,r.width*.073),id:"footer",pose:"",distance:0};
       }
+      const services=document.querySelector(".services-stage");
+      if(services){
+        const mascot=point(services,.23,.65,18);
+        if(mascot.y>80 && mascot.y<innerHeight)
+          return {...mascot,id:"movie",pose:"",distance:0};
+      }
       const stage=document.querySelector(".build-stage");
       if(stage){
         const r=stage.getBoundingClientRect();
