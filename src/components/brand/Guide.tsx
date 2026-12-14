@@ -12,6 +12,7 @@ export default function Guide(){
   const path=usePathname();
 
   useEffect(()=>{
+    if (path === "/") return;
     const node=ref.current!;
     const actor=node.querySelector("i")!;
     const motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -189,6 +190,7 @@ export default function Guide(){
     };
   },[path]);
 
+  if (path === "/") return null;
   return <div ref={ref} className="living-guide" aria-hidden="true" hidden>
     <div><b/><i className="companion"/></div>
   </div>;

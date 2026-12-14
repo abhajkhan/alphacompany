@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import SceneLoop from "./SceneLoop";
+
 import Image from "next/image";
 
 const steps = [
@@ -121,12 +121,10 @@ export function Launch() {
     try {localStorage.setItem(seenKey,"1")} catch {}
     setMode(null);
   },[]);
-  return <div className="studio-scene">
-    <SceneLoop stage="build-stage" covered={mode!==null} src="/build-your-own.mp4" poster="/build-stage.webp" label="Our mascot fits a play button into a mobile app as the map, artwork and audio controls come together."/>
-    <a className="meet-guide" href="#process">How we work ↓</a>
+  return <>
     <button type="button" className="intro-replay" onClick={()=>setMode("full")}>↻ Replay intro</button>
     {mode && <Film short={mode==="short"} close={dismiss}/> }
-  </div>;
+  </>;
 }
 
 export function Process() {
