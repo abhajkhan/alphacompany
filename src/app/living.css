@@ -4,7 +4,7 @@ body:has(.living) .alpha-header{height:86px;padding-inline:4%}
 .ls-hero,.ls-contact{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}
 .ls-hero{position:relative;height:max(510px,calc(100svh - 86px));padding:0 3vw 2vh;gap:clamp(36px,10svh,110px)}
 .ls-hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:multiply}
-.living h1,.living h2{font-size:min(10.35vw,17svh);letter-spacing:-.084em;line-height:1.02;font-weight:800}
+.living h1,.living h2{font-size:min(10vw,17svh);letter-spacing:-.084em;line-height:1.02;font-weight:800}
 .living i{font-style:normal;color:var(--blue)}
 .living h1 span{white-space:nowrap}
 .ls-intro,.ls-tools,.ls-contact{position:relative;z-index:3}
@@ -31,7 +31,7 @@ body:has(.living) .alpha-header{height:86px;padding-inline:4%}
 .ls-steps button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
 [data-step="2"] button[aria-pressed=true]{color:white;font-weight:800;border-color:white}
 .ls-demo{display:grid;justify-items:center;gap:24px}
-.ls-phone{position:relative;width:clamp(210px,min(23vw,35svh),360px);font-size:clamp(16px,min(1.7vw,2.6svh),27px);border-radius:13% / 8%;border:6px solid #161719;padding:10% 0 0;background:#faf9f5;color:#101010;box-shadow:0 2px 0 2px #96989b,0 27px 44px #0003;transition:transform .7s,box-shadow .7s,border-color .7s,background .7s;padding-top:1em}
+.ls-phone{position:relative;width:clamp(210px,min(23vw,35svh),360px);font-size:clamp(16px,min(1.7vw,2.6svh),27px);border-radius:13% / 8%;border:6px solid #161719;background:#faf9f5;color:#101010;box-shadow:0 2px 0 2px #96989b,0 27px 44px #0003;transition:transform .7s,box-shadow .7s,border-color .7s,background .7s;padding-top:1em}
 .ls-phone strong{display:block;margin:0 9% .7em;letter-spacing:-.04em}
 .ls-phone svg{display:block;width:100%;background:#e3e3d8;color:var(--blue)}
 .ls-phone label{display:block;margin:9%;font-size:.72em;font-weight:600}
@@ -48,7 +48,7 @@ body:has(.living) .alpha-header{height:86px;padding-inline:4%}
 .ls-contact a:last-child:hover,.ls-tools a:hover{color:var(--blue)}
 @media(max-width:760px){
  .ls-hero{gap:9svh;padding-bottom:5vh}
- .living h1,.ls-contact h2{font-size:min(16.2vw,12svh)}
+ .living h1,.ls-contact h2{font-size:min(15.8vw,12svh)}
  .living h1 span{display:block}
  .ls-intro p{max-width:34ch}
  .ls-frame{grid-template-columns:1fr;align-content:center;gap:4svh;padding:0 6%}
@@ -70,3 +70,9 @@ body:has(.living) .alpha-header{height:86px;padding-inline:4%}
  .ls-frame{position:relative;top:auto;height:auto;min-height:calc(100svh - 86px);padding-block:65px}
 }
 @media(max-height:560px){.ls-hero{gap:26px}.living h1{font-size:min(10vw,64px)}}
+
+@media(prefers-reduced-motion:no-preference){
+ body:has(.living) .alpha-footer .alpha-logo-image{transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
+ body:has(.living) .alpha-footer .alpha-logo:hover .alpha-logo-image{transform:scale(1.05) rotate(-2deg)}
+}
+.ls-phone input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}

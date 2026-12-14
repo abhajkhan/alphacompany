@@ -24,6 +24,11 @@ function Thread() {
     const hero = canvas.parentElement!;
     const map = document.querySelector<SVGPathElement>("#ridge-line")!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    // Sample both curves by arc length so each strand folds into the same route.
+    const strand = document.createElementNS("http://www.w3.org/2000/svg","path");
+    strand.setAttribute("d","M-30 425 C225 10 490 932 821 449 C1060 82 780 -99 480 352 C180 837 -80 773 12 442 C120 64 593 909 960 318");
+    const span = strand.getTotalLength();
+    const wave = Array.from({length:81},(_,i)=>strand.getPointAtLength(span*i/80));
     const length = map.getTotalLength();
     const points = Array.from({length: 81}, (_, i) => map.getPointAtLength(length*i/80));
     let x = .92, y = .39, tx = x, ty = y, frame = 0;
@@ -56,11 +61,11 @@ function Thread() {
         ctx.beginPath();
         points.forEach((pt,j) => {
           const t = j/80;
-          const angle = t*6.55 + s*.62*(1-t**5);
-          const ax = .46 - .51*Math.cos(angle) + (x-.92)*t*t*.32 + s*.12*(1-t**5)*Math.sin(2*angle);
-          const ay = .405 + .265*Math.sin(2*angle-.65) + (y-.39)*t*.47 + s*.14*(1-t**5)*Math.sin(angle);
+          const spread = s * (1-t**6);
+          const ax = wave[j].x/1000 + spread*.096*Math.cos(15*t) + (x-.92)*t*t*.34;
+          const ay = wave[j].y/1000 + spread*.14*Math.sin(14*t+.9) + (y-.39)*t*.45;
           endX = ax*w*(1-p) + p*(box.left+pt.x*box.width/200);
-          endY = (ay*h-shift*.26)*(1-p) + p*(box.top+pt.y*box.height/224-shift-rect.top);
+          endY = (ay*h-shift*.26)*(1-p) + p*(box.top+pt.y*box.height/224-Math.max(0,rect.top));
           ctx.lineTo(endX,endY);
         });
         ctx.stroke();
@@ -123,7 +128,7 @@ function Journey() {
   return <section className="ls-journey" id="process" ref={section} data-step={stage}>
     <div className="ls-frame">
       <Image src="/ridge.webp" alt="" fill unoptimized className="ls-landscape"/>
-      <div className="ls-copy">
+      <div className="ls-copy" aria-live="polite">
         <p className="ls-index">How we work　 /　 0{stage+1}</p>
         <h2>{stages[stage][1]}</h2>
         <p>{stages[stage][2]}</p>
